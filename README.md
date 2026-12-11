@@ -71,12 +71,21 @@ Open `http://localhost:5173`. By default, the frontend connects to `http://local
 
 Keep real credentials in local environment files or deployment settings. Do not commit them.
 
-## Deployment
+## Deploy to Render
 
-The frontend and backend can be deployed as separate services. Build the frontend with `npm run build` from `frontend` and serve its `dist` directory. Run the backend from `backend` with:
+The root `render.yaml` defines a Python API service and a static frontend service. In Render, create a Blueprint from this GitHub repository and deploy both services. The blueprint sets the API health check to `/health`, serves the built frontend from `frontend/dist`, and configures `VITE_API_URL`, `ALLOWED_ORIGINS`, and `APP_ORIGIN` for the default Render service names.
 
-```bash
-uvicorn main:app --host 0.0.0.0 --port $PORT
-```
+If you rename either service or use a custom domain, update the corresponding URLs in the Render environment: `VITE_API_URL` must be the API base URL without a trailing slash, while `ALLOWED_ORIGINS` must contain the exact frontend origin (scheme and hostname, comma-separated if there is more than one). `APP_ORIGIN` should be the frontend origin. These are public URLs, not secrets.
 
-Configure `VITE_API_URL` to the deployed backend URL and `ALLOWED_ORIGINS` to the deployed frontend origin. Add `OPENROUTER_API_KEY` to the backend environment only if live model responses are needed. The backend exposes `GET /health` for health checks.
+Set `OPENROUTER_API_KEY` in the backend service's Render environment only if live model responses are needed. Keep it out of GitHub and out of all `VITE_*` variables. Without it, the backend continues to use demo responses. Never commit a real `.env` file; the checked-in `.env.example` files contain placeholders only.
+
+The backend stores active SSE job queues in process memory. Keep one backend instance for this version; multiple instances or restarts can lose active jobs. A shared store such as Redis and a durable job design would be needed before scaling across instances.
+
+## Environment variables
+
+| Variable | Service | Purpose |
+| --- | --- | --- |
+| `OPENROUTER_API_KEY` | Backend | Optional key for live model responses |
+| `ALLOWED_ORIGINS` | Backend | Comma-separated frontend origins allowed by CORS |
+| `APP_ORIGIN` | Backend | Frontend URL sent as OpenRouter attribution |
+| `VITE_API_URL` | Frontend build | Backend base URL, without a trailing slash |

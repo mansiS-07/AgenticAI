@@ -3,6 +3,8 @@ backend/.venv/
 backend/__pycache__/
 backend/*.pyc
 backend/.env
+backend/.env.*
+!backend/.env.example
 .venv/
 __pycache__/
 *.pyc
@@ -16,8 +18,11 @@ frontend/dist/
 frontend/.env
 frontend/.env.*
 !frontend/.env.example
-backend/.env.*
-!backend/.env.example
+
+# Local secrets and credentials
+*.pem
+*.key
+secrets.*
 
 # OS / Editor
 .DS_Store

@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: agenticai-api
+    runtime: python
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: ALLOWED_ORIGINS
+        value: https://agenticai-frontend.onrender.com
+      - key: APP_ORIGIN
+        value: https://agenticai-frontend.onrender.com
+
+  - type: web
+    name: agenticai-frontend
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    envVars:
+      - key: VITE_API_URL
+        value: https://agenticai-api.onrender.com
